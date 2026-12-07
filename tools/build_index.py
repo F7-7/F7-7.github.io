@@ -196,11 +196,11 @@ for LANG in ("en", "ar"):
     <section class="hero"><div class="wrap hero-g"><div class="hero-t">
     <p class="byline mono" dir="ltr">Fahad Awad · King Saud University</p>
     <h1>{T("نبني الشبكة، <em>ثم نقرأ كل حزمة فيها.</em>", "Build the network. <em>Then read every packet in it.</em>")}</h1>
-    <p class="l">{T("تسعة مشاريع في بروتوكولات الشبكات ومحاكاتها. كل مشروع يبدأ من الصفر: البرامج، والإعداد، والأوامر، ثم نفتح الحزم ونقرأها بايتًا بايتًا.", "Nine projects in network protocols and simulation. Each one starts from zero: the software, the setup, the commands, then we open the packets and read them byte by byte.")}</p>
+    <p class="l">{T("ستة عشر مشروعًا في بروتوكولات الشبكات ومحاكاتها. كل مشروع يبدأ من الصفر: البرامج، والإعداد، والأوامر، ثم نفتح الحزم في Wireshark ونقرأها.", "Sixteen projects in network protocols and simulation. Each one starts from zero: the software, the setup, the commands, then we open the packets in Wireshark and read them.")}</p>
     <div class="row"><a class="btn" href="#story">{T("شاهد الشبكة تُبنى", "Watch it being built")}<span class="ar" aria-hidden="true">{T("↓", "↓")}</span></a><a class="btn ghost" href="#projects">{T("المشاريع", "Projects")}</a></div>
     </div>
     <div class="shark" aria-hidden="true"><div class="shark-h"><i></i><i></i><i></i><span class="mono">ftp.pcapng — Wireshark</span></div><div class="shark-c mono" dir="ltr"><div class="sr-h"><span>No.</span><span>Time</span><span>Source → Destination</span><span>Proto</span><span>Info</span></div><div class="sr-b">{ticker}{ticker}</div></div></div>
-    <div class="facts"><div><b>9</b><span>{T("مشاريع", "projects")}</span></div><div><b>9</b><span>{T("بروتوكولات", "protocols")}</span></div><div><b>{st['ping']['rep']}/{st['ping']['req']}</b><span>{T("ردود ping", "ping replies")}</span></div><div><b dir="ltr">{t1} → {t2}</b><span>{T("TTL عبر الراوتر", "TTL across the router")}</span></div></div>
+    <div class="facts"><div><b>{len(G.GUIDES)}</b><span>{T("مشروعًا", "projects")}</span></div><div><b>15</b><span>{T("بروتوكولًا", "protocols")}</span></div><div><b>{st['ping']['rep']}/{st['ping']['req']}</b><span>{T("ردود ping", "ping replies")}</span></div><div><b dir="ltr">{t1} → {t2}</b><span>{T("TTL عبر الراوتر", "TTL across the router")}</span></div></div>
     </div></section>
 
     <section class="story" id="story" aria-label="{T("بناء الشبكة خطوة بخطوة", "Building the network step by step")}"><div class="wrap story-g">

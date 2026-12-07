@@ -201,7 +201,7 @@ GUIDES = [
 },
 # ---------------------------------------------------------------- ARP/ICMP
 {
- "slug": "arp-icmp", "course": "COS 372", "order": 7, "cap": "icmp-arp",
+ "slug": "arp-icmp", "course": "COS 372", "order": 10, "cap": "icmp-arp",
  "title": "What happens when you ping? ARP and ICMP",
  "summary": "We capture a ping between two machines and decode the ARP request and reply, then the ICMP echo messages, byte by byte.",
  "learn": ["The 28-byte ARP message and its fields", "ICMP Echo Request and Reply", "When Ethernet padding appears"],
@@ -224,7 +224,7 @@ GUIDES = [
 },
 # ---------------------------------------------------------------- VLAN
 {
- "slug": "vlan-intervlan", "course": "COS 372", "order": 8, "cap": "vlan", "cap2": "intervlan",
+ "slug": "vlan-intervlan", "course": "COS 372", "order": 11, "cap": "vlan", "cap2": "intervlan",
  "title": "VLANs and inter-VLAN routing in GNS3",
  "summary": "We split the network into VLAN 10 (staff) and VLAN 20 (student), watch the 802.1Q tag on the trunk, then join the two with a router-on-a-stick and see the TTL and the tag change.",
  "learn": ["Access and trunk ports", "The 802.1Q tag fields", "Router on a stick", "Control frames from the switches (STP, PVST+, CDP)"],
@@ -269,12 +269,231 @@ GUIDES = [
 },
 # ---------------------------------------------------------------- Ethernet
 {
- "slug": "ethernet-history", "course": "COS 372", "order": 9, "cap": None,
+ "slug": "ethernet-history", "course": "COS 372", "order": 12, "cap": None,
  "title": "How Ethernet evolved",
  "summary": "From 10 Mbps over coaxial cable in 1983 to 800 Gigabit today.",
  "learn": ["How the standards are named (10BASE-T and the rest)", "The 100-metre limit of twisted-pair copper", "Why high speeds moved to fibre"],
  "tools": [], "tool_note": "", "install": [], "topo": None, "ip_note": "",
  "steps": [], "filters": [], "verify": [], "errors": [],
  "refs": [("IEEE 802.3 Ethernet Working Group", "https://www.ieee802.org/3/"), ("IEEE P802.3df (800 Gb/s)", "https://www.ieee802.org/3/df/"), ("IEEE 802.3bs (200/400 Gb/s)", "https://www.ieee802.org/3/bs/"), ("IEEE 802.3ba (40/100 Gb/s)", "https://www.ieee802.org/3/ba/")],
+},
+]
+
+# ================================================================ added December 2026
+# Written plainly on purpose: what we set up, the steps, what Wireshark showed. The numbers on the
+# pages come from the captures (tools/build_new.py); config values come from the lab reports.
+L.update({
+    "ms_dhcp": ("Install and configure DHCP Server (Microsoft Learn)", "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/quick-start-install-configure-dhcp-server"),
+    "ms_dns": ("Install and configure DNS Server (Microsoft Learn)", "https://learn.microsoft.com/en-us/windows-server/networking/dns/quickstart-install-configure-dns-server"),
+    "asterisk": ("Asterisk", "https://www.asterisk.org/downloads/"),
+    "microsip": ("MicroSIP (free SIP softphone)", "https://www.microsip.org/"),
+    "ws_voip": ("Wireshark: VoIP calls and RTP", "https://www.wireshark.org/docs/wsug_html_chunked/ChTelVoipCalls.html"),
+})
+CREDIT = ("The setup steps follow the student guide <i>Protocol tutorials for Windows 7 and Windows Server 2012</i> "
+          "by Riyadh Alhamad, Radi Abuabdallah and Ashq Algahtani. The text and pictures here are our own.")
+_LINE5 = lambda names, links: {"nodes": [(n, n, sub, ip, x, 0.5, k) for (n, sub, ip, k), x in zip(names, (0.07, 0.29, 0.5, 0.71, 0.93))], "links": links}
+_FRAG_TOPO = _LINE5([("PC-A", "Windows 7", "189.120.1.58", "pc"), ("R1", "c3725", ".1.57 · .2.57", "router"), ("R2", "c3725", ".2.58 · .3.57", "router"),
+                     ("R3", "c3725", ".3.58 · .4.57", "router"), ("PC-B", "Windows 7", "189.120.4.58", "pc")],
+                    [("PC-A", "R1", "MTU 1400"), ("R1", "R2", "MTU 700"), ("R2", "R3", "MTU 380"), ("R3", "PC-B", "MTU 1400")])
+_OPT_TOPO = {"nodes": _FRAG_TOPO["nodes"], "links": [(a, b, "MTU 1400") for a, b, _ in _FRAG_TOPO["links"]]}
+_OSPF_TOPO = {"nodes": [("R2", "R2", "2.2.2.2", "PC2 network 189.8.64.0/20", 0.5, 0.12, "router"), ("R1", "R1", "1.1.1.1", "PC1 network 189.8.32.0/20", 0.5, 0.52, "router"),
+                        ("R3", "R3", "3.3.3.3", "189.8.16.0/20", 0.12, 0.84, "router"), ("R4", "R4", "4.4.4.4", "189.8.48.0/20", 0.88, 0.84, "router")],
+              "links": [("R1", "R2", "cost 1"), ("R1", "R3", "cost 2"), ("R1", "R4", "cost 2"), ("R2", "R3", "cost 5"), ("R2", "R4", "cost 7"), ("R3", "R4", "cost 3")]}
+from content import _R1_OSPF, _OSPF_PLAN, _R1_FRAG, _FRAG_PLAN  # noqa: E402  (same commands in both languages)
+
+GUIDES += [
+# ---------------------------------------------------------------- DHCP
+{
+ "slug": "dhcp", "course": "COS 370", "order": 7, "cap": "dhcp-vm",
+ "caps": [("dhcp-vm", "Lab: Windows Server"), ("dhcp-router", "Home router")],
+ "title": "DHCP: how a machine gets its address",
+ "summary": "We turn a Windows Server into a DHCP server, let a Windows 7 machine ask for an address, and watch the four DHCP messages in Wireshark. Then we repeat it with a home router.",
+ "learn": ["The four messages: Discover, Offer, Request, ACK", "Why the first messages go to 255.255.255.255", "What the lease time does", "The main DHCP options: mask, router, DNS"],
+ "tools": [("wireshark", "Capture"), ("vmware", "The two virtual machines"), ("ws2025", "Server OS (the lab used Windows Server 2012 R2)"), ("ms_dhcp", "Microsoft's DHCP setup guide")],
+ "tool_note": "", "credit": CREDIT,
+ "install": [
+   ("Put both machines on the same VMware network", "Use a LAN Segment, so VMware's own DHCP service does not answer instead of our server.", None),
+   ("Give the server a fixed address", "Our server was 189.120.0.58.", None),
+   ("Add the DHCP Server role", "Server Manager → Add roles and features → DHCP Server, then restart if asked. The same thing from PowerShell:", ("powershell", "Install-WindowsFeature DHCP -IncludeManagementTools")),
+ ],
+ "topo": {"nodes": [("A", "Client", "Windows 7", "gets 189.120.0.60", 0.18, 0.5, "pc"), ("B", "DHCP server", "Windows Server 2012 R2", "189.120.0.58", 0.82, 0.5, "server")],
+          "links": [("A", "B", "UDP 68 ⇄ 67")]},
+ "ip_note": "",
+ "steps": [
+   ("Create a scope", "Open Tools → DHCP, right-click IPv4 → New Scope. Give it a name and an address range. Set a very short lease (we used 2 minutes) so the renewal appears in the capture. In the options add the router and the DNS server.",
+    ("text", "Range:        inside 189.120.0.0, the client got 189.120.0.60\nMask:         255.255.0.0\nLease:        2 minutes (120 s)\nRouter:       189.120.0.58\nDNS server:   189.120.0.58"), []),
+   ("Set the client to automatic", "On Windows 7 open the adapter's IPv4 properties and choose Obtain an IP address automatically, and the same for DNS.", None, []),
+   ("Start Wireshark on the client", "Pick the network adapter and type the filter:", ("wireshark", "dhcp"), [("dhcp", "Shows DHCP only (older Wireshark versions call it bootp)")]),
+   ("Ask for a new address", "Turn the adapter off and on again, or run these two commands:", ("cmd", "ipconfig /release\nipconfig /renew"), [("/release", "Gives the address back (DHCP Release)"), ("/renew", "Starts again: Discover, Offer, Request, ACK")]),
+   ("Check the result", "", ("cmd", "ipconfig /all"), [("DHCP Server", "Should show 189.120.0.58"), ("Lease Obtained / Expires", "Two minutes apart")]),
+   ("Wait a little and stop", "Keep capturing for about a minute after the ACK: you will see the client renew its lease by itself.", None, []),
+   ("Repeat at home", "On a laptop connected to the home router, run the same two commands while Wireshark is capturing. The router is the DHCP server this time.", None, []),
+ ],
+ "filters": [("dhcp.option.dhcp == 1", "Discover only"), ("dhcp.option.dhcp == 5", "ACK only"), ("udp.port == 67", "Everything to or from the server")],
+ "verify": ["Discover and Request come from 0.0.0.0", "Offer and ACK carry the address in Your IP", "All four messages share one transaction ID"],
+ "errors": [("The client gets 169.254.x.x", "No DHCP server answered.", "Check that both machines are on the same LAN Segment and that the scope is activated."),
+            ("The client gets an address from a different range", "VMware's built-in DHCP answered first.", "Use a LAN Segment, or turn off DHCP for that VMnet in the Virtual Network Editor.")] + COMMON_ERRORS,
+ "refs": [RFC(2131, "DHCP"), RFC(2132, "DHCP options"), L["ms_dhcp"], L["ws_filters"]],
+},
+# ---------------------------------------------------------------- DNS
+{
+ "slug": "dns", "course": "COS 370", "order": 8, "cap": "dns-vm",
+ "caps": [("dns-vm", "Lab: our DNS server"), ("dns-router", "Home: the provider's DNS")],
+ "title": "DNS: turning a name into an address",
+ "summary": "We build our own DNS server with a zone called fahad.com, ask it for www.fahad.com from a client, and then open the web page. At home we ask the Internet provider's DNS a few questions too.",
+ "learn": ["A DNS query and its answer", "Record types: A, AAAA, PTR, MX", "What a zone is", "Why DNS uses UDP port 53"],
+ "tools": [("wireshark", "Capture"), ("vmware", "Three virtual machines"), ("ws2025", "DNS and web servers (the lab used Windows Server 2012 R2)"), ("ms_dns", "Microsoft's DNS setup guide")],
+ "tool_note": "", "credit": CREDIT,
+ "install": [
+   ("Three machines on one LAN Segment", "Client 189.120.0.57 (Windows 7), DNS server 189.120.0.58, web server 189.120.0.59.", None),
+   ("Add the DNS Server role on .58", "Server Manager → Add roles and features → DNS Server. Or:", ("powershell", "Install-WindowsFeature DNS -IncludeManagementTools")),
+   ("Add a web server on .59", "Install IIS and put a small HTML page in its folder:", ("powershell", "Install-WindowsFeature Web-Server -IncludeManagementTools")),
+ ],
+ "topo": {"nodes": [("A", "Client", "Windows 7", "189.120.0.57", 0.14, 0.5, "pc"), ("D", "DNS server", "Windows Server", "189.120.0.58", 0.5, 0.5, "server"), ("W", "Web server", "IIS", "189.120.0.59", 0.86, 0.5, "server")],
+          "links": [("A", "D", "UDP 53"), ("D", "W", "")]},
+ "ip_note": "The client talks to the web server directly over TCP 80; the line only shows that all three share one network.",
+ "steps": [
+   ("Create the zone", "In DNS Manager right-click Forward Lookup Zones → New Zone, and name it <code>fahad.com</code>. Open the zone, right-click → New Host, name <code>www</code>, address of the web server:",
+    ("text", "Zone:   fahad.com\nHost:   www   →   189.120.0.59"), [("Forward zone", "Name → address"), ("New Host (A)", "One name, one IPv4 address")]),
+   ("Point the client at our DNS server", "In the client's IPv4 properties set the preferred DNS server to 189.120.0.58. Do the same on the web server.", None, []),
+   ("Capture on the client and ask", "Start Wireshark with the filter below, then:", ("cmd", "nslookup www.fahad.com"), [("nslookup", "Sends the question and prints the answer")]),
+   ("Open the page", "In Internet Explorer type the name instead of the address. The page from the web server should open.", ("text", "http://www.fahad.com"), []),
+   ("At home", "On a laptop on the home network, try a name that exists, one that does not, and a mail record:", ("cmd", "nslookup google.com\nnslookup hack2me.com\nnslookup -type=mx gmail.com"), [("-type=mx", "Asks for the mail servers of the domain")]),
+ ],
+ "filters": [("dns", "DNS only"), ("dns.flags.response == 1", "Answers only"), ("dns.flags.rcode == 3", "Names that do not exist"), ("http", "The web page request")],
+ "verify": ["The answer has the same ID as the question", "www.fahad.com → 189.120.0.59", "The page opens by name"],
+ "errors": [("nslookup says Default Server: Unknown", "There is no reverse (PTR) record for the DNS server's own address.", "Add a reverse lookup zone and a PTR record, or ignore it: the lookup still works."),
+            ("Non-existent domain", "The name or the zone is spelled differently.", "Check the zone name and the host record in DNS Manager.")] + COMMON_ERRORS,
+ "refs": [RFC(1034, "DNS concepts"), RFC(1035, "DNS implementation"), RFC(3596, "AAAA records"), L["ms_dns"]],
+},
+# ---------------------------------------------------------------- VoIP
+{
+ "slug": "voip", "course": "COS 370", "order": 9, "cap": "voip",
+ "caps": [("voip", "VoIP call")],
+ "title": "VoIP: a phone call with SIP and RTP",
+ "summary": "We set up an Asterisk phone server and two softphones, make a short call, and see how SIP sets the call up while RTP carries the voice.",
+ "learn": ["SIP: REGISTER, INVITE, 180 Ringing, 200 OK, BYE", "Why the first REGISTER gets 401", "RTP and the 20 ms voice packets", "SDP: how the two sides agree on ports and codec"],
+ "tools": [("wireshark", "Capture and the VoIP Calls window"), ("vmware", "Three virtual machines"), ("asterisk", "Phone server (the lab used AsteriskNOW, based on CentOS 7)"), ("microsip", "A SIP softphone you can use today")],
+ "tool_note": "The lab used X-Lite 3.0 on Windows 7. X-Lite is no longer offered; any SIP softphone does the same job.", "credit": CREDIT,
+ "install": [
+   ("Create the Asterisk machine", "New VM, type Linux / CentOS 7 64-bit. During setup turn off DHCP and give it a fixed address: we used 189.120.0.59.", None),
+   ("Add two extensions", "Open the server's address in a browser and log in to the admin page. Add the users 6000 and 6001.", None),
+   ("Install the softphone on both Windows 7 machines", "Account 6000 on 189.120.0.57 and 6001 on 189.120.0.58. Domain <code>localhost.localdomain</code>, proxy = the server's address.", None),
+ ],
+ "topo": {"nodes": [("A", "Phone 6001", "Windows 7", "189.120.0.58", 0.14, 0.5, "pc"), ("S", "Asterisk", "SIP 5060", "189.120.0.59", 0.5, 0.5, "server"), ("C", "Phone 6000", "Windows 7", "189.120.0.57", 0.86, 0.5, "pc")],
+          "links": [("A", "S", "SIP + RTP"), ("S", "C", "SIP + RTP")]},
+ "ip_note": "",
+ "steps": [
+   ("Start capturing on one phone", "We captured on the 6000 machine (189.120.0.57). Start before opening the softphone so the registration is in the file too.", ("wireshark", "sip || rtp || rtcp"), [("sip", "Call setup"), ("rtp", "The voice"), ("rtcp", "Reports about the voice stream")]),
+   ("Call 6000 from 6001", "Type 6000 and press call. Answer on the other machine, talk for a few seconds, then hang up.", None, []),
+   ("Open the call in Wireshark", "Telephony → VoIP Calls, select the call, then Flow Sequence. Telephony → RTP → RTP Streams lists the voice streams.", None, []),
+ ],
+ "filters": [("sip.Method == \"INVITE\"", "The call request"), ("sip.Status-Code == 401", "Password challenges"), ("rtp.ssrc == 0xe1fa95ab", "One voice stream")],
+ "verify": ["REGISTER ends with 200 OK", "INVITE → 180 Ringing → 200 OK → ACK", "RTP packets every 20 ms", "BYE ends the call"],
+ "errors": [("404 Not Found when the phone registers", "The server was not ready yet, or the user does not exist.", "Restart the Asterisk machine and check the user number."),
+            ("The call connects but there is no sound", "A firewall blocks the RTP ports.", "Allow the softphone in Windows Firewall on both machines.")] + COMMON_ERRORS,
+ "refs": [RFC(3261, "SIP"), RFC(3550, "RTP and RTCP"), RFC(4566, "SDP"), RFC(3551, "RTP audio profile (G.711)"), L["ws_voip"]],
+},
+# ---------------------------------------------------------------- OSPF WAN
+{
+ "slug": "ospf-wan", "course": "COS 372", "order": 13, "cap": "ospf-wan",
+ "caps": [("ospf-wan", "R1–R2 link")],
+ "title": "A WAN with OSPF in GNS3",
+ "summary": "Four routers, four networks and different link costs. We let OSPF build the routes by itself and watch the routers meet each other on one link.",
+ "learn": ["Splitting addresses with /20", "OSPF cost and the shortest path", "Hello, DB Description, LS Request, LS Update, LS Acknowledge", "Checking routes with show commands"],
+ "tools": [("gns3", "Routers, switches and VPCS hosts"), ("wireshark", "Capture from a GNS3 link")],
+ "tool_note": "The routers are Cisco c3725 (IOS 12.4). Cisco images need a licence: use the one from the university lab or Cisco Modeling Labs.",
+ "install": [("Build the topology", "Four routers R1–R4 linked to each other, and on each router one switch with a VPCS host for its network.", None)],
+ "topo": _OSPF_TOPO,
+ "ip_note": "Costs as set with ip ospf cost on both ends of each link.",
+ "steps": [
+   ("Plan the addresses", "Every network and every link gets its own /20 (mask 255.255.240.0):", ("text", _OSPF_PLAN), []),
+   ("Configure R1", "The other routers follow the same pattern with their own addresses, costs and router ID (2.2.2.2, 3.3.3.3, 4.4.4.4):", ("cisco", _R1_OSPF),
+    [("ip ospf cost", "The cost of sending out of this port; OSPF adds them up along a path"), ("router-id", "The router's name inside OSPF"), ("network … 0.0.15.255 area 0", "Turn on OSPF for the ports in this /20")]),
+   ("Give each host an address", "On VPCS:", ("text", "PC1> ip 189.8.32.2/20 189.8.32.1\nPC1> save"), [("ip", "Address/prefix and gateway")]),
+   ("Capture on R1–R2, then start the routers", "Right-click the R1 f0/1 – R2 f0/1 link → Start capture, then start the routers so the first Hello messages are caught.", ("wireshark", "ospf"), []),
+   ("Check and test", "", ("cisco", "R1# show ip ospf neighbor\nR1# show ip route ospf\nPC1> ping 189.8.64.2"), [("show ip ospf neighbor", "Each neighbour should be FULL"), ("show ip route ospf", "Routes marked O, learned from OSPF")]),
+ ],
+ "filters": [("ospf.msg == 1", "Hello only"), ("ospf.msg == 4", "LS Update only"), ("icmp", "The ping test")],
+ "verify": ["Neighbours are FULL", "Every router has an O route to every network", "PC1 can ping PC2"],
+ "errors": [("Neighbours never come up", "Hello or Dead interval, mask, or area differ on the two ends.", "Compare show ip ospf interface on both routers."),
+            ("A network is missing from the routing table", "The network statement does not cover that port.", "Check the address and the wildcard 0.0.15.255 in router ospf.")],
+ "refs": [RFC(2328, "OSPF version 2"), L["gns3doc"], L["cml"], L["ws_filters"]],
+},
+# ---------------------------------------------------------------- IP fragmentation
+{
+ "slug": "ip-fragmentation", "course": "COS 372", "order": 14, "cap": "frag-a-r1",
+ "caps": [("frag-a-r1", "Link PC-A – R1 · MTU 1400"), ("frag-r1-r2", "Link R1 – R2 · MTU 700"), ("frag-r2-r3", "Link R2 – R3 · MTU 380"), ("frag-r3-b", "Link R3 – PC-B · MTU 1400")],
+ "title": "IP fragmentation across three routers",
+ "summary": "We send one 1400-byte ping through links with smaller and smaller MTUs, capture every link, and see how the routers cut the packet into pieces.",
+ "learn": ["What the MTU limits", "The ID, MF and Fragment Offset fields", "Why the offset is counted in 8-byte units", "Who puts the pieces back together"],
+ "tools": [("gns3", "Three routers"), ("vmware", "Two Windows 7 hosts"), ("wireshark", "One capture per link")],
+ "tool_note": "The routers are Cisco c3725 (IOS 12.4).",
+ "install": [("Build a line of three routers", "PC-A – R1 – R2 – R3 – PC-B. The two PCs are Windows 7 virtual machines in VMware, added to the GNS3 topology.", None)],
+ "topo": _FRAG_TOPO,
+ "ip_note": "",
+ "steps": [
+   ("Plan the MTUs", "", ("text", _FRAG_PLAN), []),
+   ("Configure R1", "R2 and R3 follow the same pattern with the values in the table and static routes to the networks they do not touch:", ("cisco", _R1_FRAG),
+    [("ip mtu 700", "The largest IP packet this port may send"), ("ip route", "A static route to a network behind the next router")]),
+   ("Set up the PCs", "Fixed address, gateway, and MTU 1400 on each PC (PC-B uses 189.120.4.58 and gateway 189.120.4.57):",
+    ("cmd", "netsh interface ip set address \"Local Area Connection\" static 189.120.1.58 255.255.255.0 189.120.1.57\nnetsh interface ipv4 set subinterface \"Local Area Connection\" mtu=1400 store=persistent"), []),
+   ("Capture all four links and send one big ping", "Start a capture on each link in GNS3, then on PC-A:", ("cmd", "ping -l 1372 -n 1 189.120.4.58"),
+    [("-l 1372", "1372 bytes of data + 8 ICMP + 20 IP = 1400"), ("-n 1", "One request only")]),
+   ("Read the pieces", "In each capture open the IPv4 layer and look at Identification, More fragments and Fragment offset.", ("wireshark", "ip.flags.mf == 1 || ip.frag_offset > 0"), []),
+ ],
+ "filters": [("ip.id == 0x0087", "Every piece of the request"), ("ip.flags.mf == 1", "Pieces that are not the last")],
+ "verify": ["The ID is the same in every piece", "Only the last piece has MF = 0", "Offset × 8 = where the piece starts"],
+ "errors": [("Packet needs to be fragmented but DF set", "ping was run with -f.", "Run it without -f so routers are allowed to split the packet."),
+            ("No fragments on a link", "The packet is smaller than that link's MTU.", "Check ip mtu on the router ports with show ip interface.")],
+ "refs": [RFC(791, "Internet Protocol"), L["gns3doc"], L["ws_filters"]],
+},
+# ---------------------------------------------------------------- OSPF header
+{
+ "slug": "ospf-header", "course": "COS 372", "order": 15, "cap": "ospf-header",
+ "caps": [("ospf-header", "R1–R2 link")],
+ "title": "Inside the OSPF header",
+ "summary": "On the same four-router network, we capture the routers starting up and read two messages field by field: an LS Update from R1 and the Hello messages after the routers became neighbours.",
+ "learn": ["The 24-byte OSPF header", "What a Router-LSA says about each link", "Link ID and Link Data on a Transit link", "DR and BDR in Hello"],
+ "tools": [("gns3", "The OSPF project"), ("wireshark", "Capture")],
+ "tool_note": "",
+ "install": [("Make a copy of the OSPF WAN project", "The same four routers, addresses, router IDs and costs.", None)],
+ "topo": _OSPF_TOPO,
+ "ip_note": "",
+ "steps": [
+   ("Capture on R1–R2, then start every router", "Start the capture on the R1 f0/1 – R2 f0/1 link first, then start the routers and let it run for about two and a half minutes.", ("wireshark", "ospf"), []),
+   ("Find R1's LS Update", "Frame 51 carries R1's Router-LSA. Open it and read the header, then the LSA:", ("wireshark", "frame.number == 51"), []),
+   ("Find the Hello messages", "Frames 102 and 103 are Hello from R1 and R2 after they became FULL neighbours.", ("wireshark", "ospf.msg == 1"), []),
+   ("Compare with the routers", "", ("cisco", "R1# show ip ospf database router 1.1.1.1\nR2# show ip ospf interface fa0/1\nR1# show ip ospf neighbor"),
+    [("database router", "Should show the same sequence number, checksum and links as frame 51"), ("ip ospf interface", "Shows who is DR and BDR on this link")]),
+ ],
+ "filters": [("ospf.msg == 4", "LS Update"), ("ospf.lsa == 1", "Router-LSA"), ("ip.dst == 224.0.0.6", "Messages to the DR and BDR")],
+ "verify": ["The header in frame 51 is 24 bytes", "The LSA in frame 51 matches show ip ospf database", "Hello shows the same DR and BDR as show ip ospf interface"],
+ "errors": [("The links are Transit, not point-to-point", "FastEthernet is a broadcast network, so OSPF elects a DR.", "That is expected here; a serial link would show point-to-point.")],
+ "refs": [RFC(2328, "OSPF version 2 (section A.3)"), L["gns3doc"]],
+},
+# ---------------------------------------------------------------- IP options
+{
+ "slug": "ip-options", "course": "COS 372", "order": 16, "cap": "ip-options-rr",
+ "caps": [("ip-options-rr", "Record Route · 4 links"), ("ip-options-ts", "Timestamp · 4 links")],
+ "title": "IP options: Record Route and Timestamp",
+ "summary": "With ping -r and ping -s we ask every router to write its address, or its address and the time, inside the IP header, and watch the header grow and fill up link by link.",
+ "learn": ["When the IP header is longer than 20 bytes", "The Record Route option: type, length, pointer", "What happens when the slots run out", "The Timestamp option and its overflow counter"],
+ "tools": [("gns3", "The three routers from the fragmentation lab"), ("vmware", "Two Windows 7 hosts"), ("wireshark", "Capture on all four links")],
+ "tool_note": "",
+ "install": [("Copy the fragmentation project", "Set ip mtu 1400 on every router port so nothing gets fragmented this time.", ("cisco", "R2(config)# interface f0/1\nR2(config-if)# ip mtu 1400"))],
+ "topo": _OPT_TOPO,
+ "ip_note": "",
+ "steps": [
+   ("Capture the four links", "Start a capture on each link. The file on this page merges the four, and each frame keeps the name of its link.", None, []),
+   ("Record Route", "From PC-A:", ("cmd", "ping -r 4 189.120.4.58"), [("-r 4", "Reserve 4 address slots in the header")]),
+   ("Two extra tests", "", ("cmd", "ping -r 9 -n 1 189.120.4.57\nping -r 2 -n 1 189.120.4.58"), [("-r 9 to a router", "The router copies the option into its reply, so the way back is recorded too"), ("-r 2", "Fewer slots than routers")]),
+   ("Timestamp", "", ("cmd", "ping -s 4 -n 2 189.120.4.58\nping -s 4 -n 1 189.120.4.57"), [("-s 4", "Reserve 4 address + time pairs")]),
+   ("Read the option", "Open the IPv4 layer of the same packet on each link and compare the Pointer.", ("wireshark", "ip.opt.type == 7"), []),
+ ],
+ "filters": [("ip.opt.type == 7", "Record Route"), ("ip.opt.type == 68", "Timestamp"), ("ip.hdr_len > 20", "Any packet with options")],
+ "verify": ["Header length 40 with ping -r 4", "Pointer grows by 4 at each router", "The Timestamp pointer grows by 8"],
+ "errors": [("ping does not print Route:", "Windows did not copy the option into its reply.", "Ping a router address instead, as in the -r 9 test, or read the route in the request inside Wireshark.")],
+ "refs": [RFC(791, "Internet Protocol (section 3.1, options)"), L["gns3doc"]],
 },
 ]

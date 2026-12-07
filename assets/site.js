@@ -55,7 +55,7 @@
     }
     list.innerHTML = data.map(row).join('');
     function show(no) {
-      const f = data[no - 1]; if (!f) return;
+      const f = data.find(x => x.s.no === no); if (!f) return;
       $$('.xr', list).forEach(r => r.setAttribute('aria-selected', r.dataset.no == no));
       const b = f.h.match(/../g);
       // layer + field tree
@@ -85,7 +85,7 @@
       const q = flt.value.trim().toLowerCase();
       $$('.xr', list).forEach(r => { r.hidden = q && !r.textContent.toLowerCase().includes(q); });
     });
-    show(data.findIndex(f => f.s.proto === 'TCP' || f.s.proto === 'ICMP' || f.s.proto === 'ARP') + 1 || 1);
+    show(+root.dataset.first || (data.find(f => f.s.proto === 'TCP' || f.s.proto === 'ICMP' || f.s.proto === 'ARP') || data[0]).s.no);
     XP[cap] = { root, show, list };
   });
   const firstCap = Object.keys(XP)[0];

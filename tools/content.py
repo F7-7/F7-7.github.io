@@ -223,7 +223,7 @@ GUIDES = [
 },
 # ---------------------------------------------------------------- ARP/ICMP
 {
- "slug": "arp-icmp", "course": "COS 372", "order": 7, "cap": "icmp-arp", "status": "capture",
+ "slug": "arp-icmp", "course": "COS 372", "order": 10, "cap": "icmp-arp", "status": "capture",
  "title": "ماذا يحدث عند تنفيذ ping؟ ARP و ICMP",
  "en": "What happens on ping: ARP and ICMP",
  "summary": "نلتقط أمر ping بين جهازين، ونفكك طلب ARP ورده، ثم رسائل ICMP Echo، بايتًا بايتًا.",
@@ -249,7 +249,7 @@ GUIDES = [
 },
 # ---------------------------------------------------------------- VLAN
 {
- "slug": "vlan-intervlan", "course": "COS 372", "order": 8, "cap": "vlan", "cap2": "intervlan", "status": "capture",
+ "slug": "vlan-intervlan", "course": "COS 372", "order": 11, "cap": "vlan", "cap2": "intervlan", "status": "capture",
  "title": "VLAN و InterVLAN على GNS3",
  "en": "VLANs and inter-VLAN routing in GNS3",
  "summary": "نقسم الشبكة إلى VLAN 10 (staff) و VLAN 20 (student)، ونرى وسم 802.1Q على الـ Trunk، ثم نوصل الشبكتين بـ Router on a Stick ونراقب TTL والوسم يتغيران.",
@@ -297,7 +297,7 @@ GUIDES = [
 },
 # ---------------------------------------------------------------- Ethernet
 {
- "slug": "ethernet-history", "course": "COS 372", "order": 9, "cap": None, "status": "report",
+ "slug": "ethernet-history", "course": "COS 372", "order": 12, "cap": None, "status": "report",
  "title": "تطور تقنيات Ethernet",
  "en": "Ethernet technology timeline",
  "summary": "كيف تطورت Ethernet من كيبل محوري بسرعة 10 Mbps في 1983 إلى 800 Gigabit اليوم.",
@@ -330,3 +330,284 @@ PIGGY = {"isn_a": 3535721075, "isn_b": 2046860010, "a": [81, 5, 33], "b": [25, 1
          "report_chk": {"A1": "0x16E3", "A2": "0x615E", "A3": "0x25DB", "B1": "0x75D7", "B2": "0xAAB3", "B3": "0x4033"},
          "report_win": {"A1": 64240, "A2": 64215, "A3": 64203, "B1": 64159, "B2": 64154, "B3": 64121},
          "report_hex_A1": "00 6E 04 2E D2 BE D2 74 7A 00 9A EB 50 18 FA F0 16 E3 00 00"}
+
+# ================================================================ أُضيفت في ديسمبر 2026
+# مكتوبة ببساطة: ماذا جهزنا، الخطوات، ماذا ظهر في Wireshark. الأرقام في الصفحات تُقرأ من الالتقاطات
+# (tools/build_new.py)، وقيم الإعدادات من تقارير المعمل.
+L.update({
+    "ms_dhcp": ("تثبيت خادم DHCP وإعداده (Microsoft Learn)", "https://learn.microsoft.com/en-us/windows-server/networking/technologies/dhcp/quick-start-install-configure-dhcp-server"),
+    "ms_dns": ("تثبيت خادم DNS وإعداده (Microsoft Learn)", "https://learn.microsoft.com/en-us/windows-server/networking/dns/quickstart-install-configure-dns-server"),
+    "asterisk": ("Asterisk", "https://www.asterisk.org/downloads/"),
+    "microsip": ("MicroSIP (هاتف SIP مجاني)", "https://www.microsip.org/"),
+    "ws_voip": ("Wireshark: مكالمات VoIP و RTP", "https://www.wireshark.org/docs/wsug_html_chunked/ChTelVoipCalls.html"),
+})
+CREDIT = ("خطوات التجهيز مأخوذة من دليل الطلاب <i dir=\"ltr\">Protocol tutorials for Windows 7 and Windows Server 2012</i> "
+          "لإعداد رياض الحمد وراضي أبوعبدالله وعاشق القحطاني. النص والصور هنا من عملنا.")
+_LINE5 = lambda names, links: {"nodes": [(n, n, sub, ip, x, 0.5, k) for (n, sub, ip, k), x in zip(names, (0.07, 0.29, 0.5, 0.71, 0.93))], "links": links}
+_FRAG_TOPO = _LINE5([("PC-A", "Windows 7", "189.120.1.58", "pc"), ("R1", "c3725", ".1.57 · .2.57", "router"), ("R2", "c3725", ".2.58 · .3.57", "router"),
+                     ("R3", "c3725", ".3.58 · .4.57", "router"), ("PC-B", "Windows 7", "189.120.4.58", "pc")],
+                    [("PC-A", "R1", "MTU 1400"), ("R1", "R2", "MTU 700"), ("R2", "R3", "MTU 380"), ("R3", "PC-B", "MTU 1400")])
+_OPT_TOPO = {"nodes": _FRAG_TOPO["nodes"], "links": [(a, b, "MTU 1400") for a, b, _ in _FRAG_TOPO["links"]]}
+_OSPF_TOPO = {"nodes": [("R2", "R2", "2.2.2.2", "شبكة PC2 189.8.64.0/20", 0.5, 0.12, "router"), ("R1", "R1", "1.1.1.1", "شبكة PC1 189.8.32.0/20", 0.5, 0.52, "router"),
+                        ("R3", "R3", "3.3.3.3", "189.8.16.0/20", 0.12, 0.84, "router"), ("R4", "R4", "4.4.4.4", "189.8.48.0/20", 0.88, 0.84, "router")],
+              "links": [("R1", "R2", "cost 1"), ("R1", "R3", "cost 2"), ("R1", "R4", "cost 2"), ("R2", "R3", "cost 5"), ("R2", "R4", "cost 7"), ("R3", "R4", "cost 3")]}
+# أوامر وجداول، نفسها في اللغتين (content_en يستوردها من هنا)
+_R1_OSPF = """R1(config)# interface f0/0
+R1(config-if)# ip address 189.8.32.1 255.255.240.0
+R1(config-if)# ip ospf cost 1
+R1(config-if)# no shutdown
+R1(config-if)# interface f0/1
+R1(config-if)# ip address 189.8.80.1 255.255.240.0
+R1(config-if)# ip ospf cost 1
+R1(config-if)# no shutdown
+R1(config-if)# interface f1/0
+R1(config-if)# ip address 189.8.96.1 255.255.240.0
+R1(config-if)# ip ospf cost 2
+R1(config-if)# no shutdown
+R1(config-if)# interface f2/0
+R1(config-if)# ip address 189.8.112.1 255.255.240.0
+R1(config-if)# ip ospf cost 2
+R1(config-if)# no shutdown
+R1(config-if)# router ospf 1
+R1(config-router)# router-id 1.1.1.1
+R1(config-router)# network 189.8.32.0 0.0.15.255 area 0
+R1(config-router)# network 189.8.80.0 0.0.15.255 area 0
+R1(config-router)# network 189.8.96.0 0.0.15.255 area 0
+R1(config-router)# network 189.8.112.0 0.0.15.255 area 0
+R1(config-router)# end
+R1# write memory"""
+_OSPF_PLAN = """Network / link      Subnet            Cost
+PC1 network (R1)    189.8.32.0/20     1
+PC2 network (R2)    189.8.64.0/20     1
+PC3 network (R3)    189.8.16.0/20     1
+PC4 network (R4)    189.8.48.0/20     1
+R1 - R2             189.8.80.0/20     1
+R1 - R3             189.8.96.0/20     2
+R1 - R4             189.8.112.0/20    2
+R2 - R3             189.8.128.0/20    5
+R2 - R4             189.8.144.0/20    7
+R3 - R4             189.8.160.0/20    3"""
+_R1_FRAG = """R1(config)# interface f0/0
+R1(config-if)# ip address 189.120.1.57 255.255.255.0
+R1(config-if)# ip mtu 1400
+R1(config-if)# no shutdown
+R1(config-if)# interface f0/1
+R1(config-if)# ip address 189.120.2.57 255.255.255.0
+R1(config-if)# ip mtu 700
+R1(config-if)# no shutdown
+R1(config-if)# exit
+R1(config)# ip route 189.120.3.0 255.255.255.0 189.120.2.58
+R1(config)# ip route 189.120.4.0 255.255.255.0 189.120.2.58
+R1(config)# end
+R1# write memory"""
+_FRAG_PLAN = """Router  Interface  Address           ip mtu
+R1      f0/0       189.120.1.57/24   1400
+R1      f0/1       189.120.2.57/24   700
+R2      f0/0       189.120.2.58/24   700
+R2      f0/1       189.120.3.57/24   380
+R3      f0/0       189.120.3.58/24   380
+R3      f0/1       189.120.4.57/24   1400"""
+
+GUIDES += [
+# ---------------------------------------------------------------- DHCP
+{
+ "slug": "dhcp", "course": "COS 370", "order": 7, "cap": "dhcp-vm", "status": "capture",
+ "caps": [("dhcp-vm", "المعمل: Windows Server"), ("dhcp-router", "راوتر البيت")],
+ "title": "DHCP: كيف يحصل الجهاز على عنوانه",
+ "en": "DHCP",
+ "summary": "نحوّل Windows Server إلى خادم DHCP، ونترك جهاز Windows 7 يطلب عنوانًا، ونشاهد رسائل DHCP الأربع في Wireshark. ثم نكرر التجربة مع راوتر البيت.",
+ "learn": ["الرسائل الأربع: Discover و Offer و Request و ACK", "لماذا تُرسل أول رسالتين إلى 255.255.255.255", "ماذا تعني مدة الإيجار (Lease)", "أهم خيارات DHCP: القناع والبوابة و DNS"],
+ "tools": [("wireshark", "الالتقاط"), ("vmware", "الجهازان الافتراضيان"), ("ws2025", "نظام الخادم (المعمل استخدم Windows Server 2012 R2)"), ("ms_dhcp", "دليل مايكروسوفت لإعداد DHCP")],
+ "tool_note": "", "credit": CREDIT,
+ "install": [
+   ("ضع الجهازين على نفس شبكة VMware", "استخدم LAN Segment، حتى لا ترد خدمة DHCP الخاصة بـ VMware بدل خادمنا.", None),
+   ("أعط الخادم عنوانًا ثابتًا", "خادمنا كان 189.120.0.58.", None),
+   ("أضف دور DHCP Server", "من Server Manager ← Add roles and features ← DHCP Server، ثم أعد التشغيل إذا طلب. ونفس الشيء من PowerShell:", ("powershell", "Install-WindowsFeature DHCP -IncludeManagementTools")),
+ ],
+ "topo": {"nodes": [("A", "العميل", "Windows 7", "يأخذ 189.120.0.60", 0.18, 0.5, "pc"), ("B", "خادم DHCP", "Windows Server 2012 R2", "189.120.0.58", 0.82, 0.5, "server")],
+          "links": [("A", "B", "UDP 68 ⇄ 67")]},
+ "ip_note": "",
+ "steps": [
+   ("أنشئ Scope", "افتح Tools ← DHCP، ثم زر يمين على IPv4 ← New Scope. اكتب اسمًا ونطاق عناوين. اجعل مدة الإيجار قصيرة جدًا (استخدمنا دقيقتين) حتى يظهر التجديد في الالتقاط. وفي الخيارات أضف البوابة وخادم DNS.",
+    ("text", "Range:        inside 189.120.0.0, the client got 189.120.0.60\nMask:         255.255.0.0\nLease:        2 minutes (120 s)\nRouter:       189.120.0.58\nDNS server:   189.120.0.58"), []),
+   ("اجعل العميل تلقائيًا", "على Windows 7 افتح خصائص IPv4 للبطاقة واختر Obtain an IP address automatically، ونفس الشيء لـ DNS.", None, []),
+   ("شغّل Wireshark على العميل", "اختر بطاقة الشبكة واكتب الفلتر:", ("wireshark", "dhcp"), [("dhcp", "يعرض DHCP فقط (في إصدارات Wireshark القديمة اسمه bootp)")]),
+   ("اطلب عنوانًا جديدًا", "أطفئ البطاقة وشغلها مرة ثانية، أو نفّذ الأمرين:", ("cmd", "ipconfig /release\nipconfig /renew"), [("/release", "يعيد العنوان للخادم (DHCP Release)"), ("/renew", "يبدأ من جديد: Discover ثم Offer ثم Request ثم ACK")]),
+   ("تأكد من النتيجة", "", ("cmd", "ipconfig /all"), [("DHCP Server", "يجب أن يظهر 189.120.0.58"), ("Lease Obtained / Expires", "الفرق بينهما دقيقتان")]),
+   ("انتظر قليلًا ثم أوقف", "اترك الالتقاط يعمل دقيقة تقريبًا بعد الـ ACK: سترى العميل يجدد الإيجار من نفسه.", None, []),
+   ("كرر في البيت", "على لابتوب متصل براوتر البيت نفّذ نفس الأمرين و Wireshark يلتقط. هذه المرة الراوتر هو خادم DHCP.", None, []),
+ ],
+ "filters": [("dhcp.option.dhcp == 1", "Discover فقط"), ("dhcp.option.dhcp == 5", "ACK فقط"), ("udp.port == 67", "كل ما يذهب للخادم أو يأتي منه")],
+ "verify": ["Discover و Request يخرجان من 0.0.0.0", "Offer و ACK يحملان العنوان في Your IP", "الرسائل الأربع لها نفس رقم المعاملة"],
+ "errors": [("العميل أخذ 169.254.x.x", "لم يرد أي خادم DHCP.", "تأكد أن الجهازين على نفس الـ LAN Segment وأن الـ Scope مفعّل."),
+            ("العميل أخذ عنوانًا من نطاق آخر", "خدمة DHCP المدمجة في VMware ردت أولًا.", "استخدم LAN Segment، أو أوقف DHCP لتلك الـ VMnet من Virtual Network Editor.")] + COMMON_ERRORS,
+ "refs": [RFC(2131, "DHCP"), RFC(2132, "DHCP options"), L["ms_dhcp"], L["ws_filters"]],
+},
+# ---------------------------------------------------------------- DNS
+{
+ "slug": "dns", "course": "COS 370", "order": 8, "cap": "dns-vm", "status": "capture",
+ "caps": [("dns-vm", "المعمل: خادم DNS الخاص بنا"), ("dns-router", "البيت: DNS مزوّد الخدمة")],
+ "title": "DNS: تحويل الاسم إلى عنوان",
+ "en": "DNS",
+ "summary": "نبني خادم DNS خاصًا بنا فيه منطقة اسمها fahad.com، ونسأله عن www.fahad.com من جهاز العميل، ثم نفتح صفحة الويب. وفي البيت نسأل DNS مزوّد الإنترنت بعض الأسئلة أيضًا.",
+ "learn": ["سؤال DNS وجوابه", "أنواع السجلات: A و AAAA و PTR و MX", "ما هي المنطقة (Zone)", "لماذا يستخدم DNS المنفذ 53 على UDP"],
+ "tools": [("wireshark", "الالتقاط"), ("vmware", "ثلاثة أجهزة افتراضية"), ("ws2025", "خادما DNS والويب (المعمل استخدم Windows Server 2012 R2)"), ("ms_dns", "دليل مايكروسوفت لإعداد DNS")],
+ "tool_note": "", "credit": CREDIT,
+ "install": [
+   ("ثلاثة أجهزة على LAN Segment واحد", "العميل 189.120.0.57 (Windows 7)، وخادم DNS 189.120.0.58، وخادم الويب 189.120.0.59.", None),
+   ("أضف دور DNS Server على .58", "من Server Manager ← Add roles and features ← DNS Server. أو:", ("powershell", "Install-WindowsFeature DNS -IncludeManagementTools")),
+   ("أضف خادم ويب على .59", "ثبّت IIS وضع صفحة HTML صغيرة في مجلده:", ("powershell", "Install-WindowsFeature Web-Server -IncludeManagementTools")),
+ ],
+ "topo": {"nodes": [("A", "العميل", "Windows 7", "189.120.0.57", 0.14, 0.5, "pc"), ("D", "خادم DNS", "Windows Server", "189.120.0.58", 0.5, 0.5, "server"), ("W", "خادم الويب", "IIS", "189.120.0.59", 0.86, 0.5, "server")],
+          "links": [("A", "D", "UDP 53"), ("D", "W", "")]},
+ "ip_note": "العميل يكلم خادم الويب مباشرة على TCP 80، والخط في الرسم فقط يوضح أن الثلاثة على شبكة واحدة.",
+ "steps": [
+   ("أنشئ المنطقة", "في DNS Manager زر يمين على Forward Lookup Zones ← New Zone، وسمّها <code>fahad.com</code>. افتح المنطقة، زر يمين ← New Host، الاسم <code>www</code> والعنوان عنوان خادم الويب:",
+    ("text", "Zone:   fahad.com\nHost:   www   →   189.120.0.59"), [("Forward zone", "اسم ← عنوان"), ("New Host (A)", "اسم واحد وعنوان IPv4 واحد")]),
+   ("وجّه العميل لخادمنا", "في خصائص IPv4 عند العميل اجعل DNS المفضل 189.120.0.58. ونفس الشيء على خادم الويب.", None, []),
+   ("التقط على العميل واسأل", "شغّل Wireshark بالفلتر بالأسفل، ثم:", ("cmd", "nslookup www.fahad.com"), [("nslookup", "يرسل السؤال ويطبع الجواب")]),
+   ("افتح الصفحة", "في Internet Explorer اكتب الاسم بدل العنوان. يجب أن تفتح صفحة خادم الويب.", ("text", "http://www.fahad.com"), []),
+   ("في البيت", "على لابتوب في شبكة البيت جرّب اسمًا موجودًا، واسمًا غير موجود، وسجل بريد:", ("cmd", "nslookup google.com\nnslookup hack2me.com\nnslookup -type=mx gmail.com"), [("-type=mx", "يسأل عن خوادم البريد للنطاق")]),
+ ],
+ "filters": [("dns", "DNS فقط"), ("dns.flags.response == 1", "الأجوبة فقط"), ("dns.flags.rcode == 3", "الأسماء غير الموجودة"), ("http", "طلب صفحة الويب")],
+ "verify": ["الجواب له نفس رقم السؤال", "www.fahad.com ← 189.120.0.59", "الصفحة تفتح بالاسم"],
+ "errors": [("nslookup يكتب Default Server: Unknown", "لا يوجد سجل عكسي (PTR) لعنوان خادم DNS نفسه.", "أضف Reverse Lookup Zone وسجل PTR، أو تجاهلها: البحث يعمل رغم ذلك."),
+            ("Non-existent domain", "الاسم أو المنطقة مكتوبان بشكل مختلف.", "راجع اسم المنطقة وسجل الـ Host في DNS Manager.")] + COMMON_ERRORS,
+ "refs": [RFC(1034, "DNS concepts"), RFC(1035, "DNS implementation"), RFC(3596, "AAAA records"), L["ms_dns"]],
+},
+# ---------------------------------------------------------------- VoIP
+{
+ "slug": "voip", "course": "COS 370", "order": 9, "cap": "voip", "status": "capture",
+ "caps": [("voip", "مكالمة VoIP")],
+ "title": "VoIP: مكالمة هاتفية بـ SIP و RTP",
+ "en": "VoIP",
+ "summary": "نجهز خادم هاتف Asterisk وهاتفين برمجيين، ونجري مكالمة قصيرة، ونرى كيف يجهز SIP المكالمة بينما ينقل RTP الصوت.",
+ "learn": ["رسائل SIP: REGISTER و INVITE و 180 Ringing و 200 OK و BYE", "لماذا يرد الخادم على أول REGISTER بـ 401", "RTP وحزم الصوت كل 20 ms", "SDP: كيف يتفق الطرفان على المنافذ والترميز"],
+ "tools": [("wireshark", "الالتقاط ونافذة VoIP Calls"), ("vmware", "ثلاثة أجهزة افتراضية"), ("asterisk", "خادم الهاتف (المعمل استخدم AsteriskNOW المبني على CentOS 7)"), ("microsip", "هاتف SIP برمجي متاح اليوم")],
+ "tool_note": "المعمل استخدم X-Lite 3.0 على Windows 7. برنامج X-Lite لم يعد متاحًا، وأي هاتف SIP برمجي يؤدي نفس الدور.", "credit": CREDIT,
+ "install": [
+   ("أنشئ جهاز Asterisk", "جهاز افتراضي جديد بنوع Linux / CentOS 7 64-bit. أثناء التثبيت أوقف DHCP وأعطه عنوانًا ثابتًا: استخدمنا 189.120.0.59.", None),
+   ("أضف رقمين", "افتح عنوان الخادم في المتصفح وادخل صفحة الإدارة. أضف المستخدمين 6000 و 6001.", None),
+   ("ثبّت الهاتف البرمجي على جهازي Windows 7", "الحساب 6000 على 189.120.0.57 و 6001 على 189.120.0.58. النطاق <code>localhost.localdomain</code> والـ Proxy عنوان الخادم.", None),
+ ],
+ "topo": {"nodes": [("A", "الهاتف 6001", "Windows 7", "189.120.0.58", 0.14, 0.5, "pc"), ("S", "Asterisk", "SIP 5060", "189.120.0.59", 0.5, 0.5, "server"), ("C", "الهاتف 6000", "Windows 7", "189.120.0.57", 0.86, 0.5, "pc")],
+          "links": [("A", "S", "SIP + RTP"), ("S", "C", "SIP + RTP")]},
+ "ip_note": "",
+ "steps": [
+   ("ابدأ الالتقاط على أحد الهاتفين", "التقطنا على جهاز 6000 (189.120.0.57). ابدأ قبل فتح الهاتف البرمجي حتى يكون التسجيل في الملف أيضًا.", ("wireshark", "sip || rtp || rtcp"), [("sip", "تجهيز المكالمة"), ("rtp", "الصوت"), ("rtcp", "تقارير عن تيار الصوت")]),
+   ("اتصل على 6000 من 6001", "اكتب 6000 واضغط اتصال. رد من الجهاز الآخر، وتكلم ثواني، ثم أغلق.", None, []),
+   ("افتح المكالمة في Wireshark", "Telephony ← VoIP Calls، اختر المكالمة ثم Flow Sequence. ومن Telephony ← RTP ← RTP Streams تظهر تيارات الصوت.", None, []),
+ ],
+ "filters": [("sip.Method == \"INVITE\"", "طلب المكالمة"), ("sip.Status-Code == 401", "طلبات كلمة المرور"), ("rtp.ssrc == 0xe1fa95ab", "تيار صوت واحد")],
+ "verify": ["REGISTER ينتهي بـ 200 OK", "INVITE ← 180 Ringing ← 200 OK ← ACK", "حزم RTP كل 20 ms", "BYE ينهي المكالمة"],
+ "errors": [("404 Not Found عند تسجيل الهاتف", "الخادم لم يجهز بعد، أو المستخدم غير موجود.", "أعد تشغيل جهاز Asterisk وتأكد من رقم المستخدم."),
+            ("المكالمة تتصل لكن بلا صوت", "جدار الحماية يمنع منافذ RTP.", "اسمح للهاتف البرمجي في جدار حماية Windows على الجهازين.")] + COMMON_ERRORS,
+ "refs": [RFC(3261, "SIP"), RFC(3550, "RTP and RTCP"), RFC(4566, "SDP"), RFC(3551, "RTP audio profile (G.711)"), L["ws_voip"]],
+},
+# ---------------------------------------------------------------- OSPF WAN
+{
+ "slug": "ospf-wan", "course": "COS 372", "order": 13, "cap": "ospf-wan", "status": "capture",
+ "caps": [("ospf-wan", "خط R1–R2")],
+ "title": "شبكة WAN بـ OSPF في GNS3",
+ "en": "WAN using OSPF",
+ "summary": "أربعة راوترات وأربع شبكات وتكلفة مختلفة لكل خط. نترك OSPF يبني المسارات بنفسه، ونشاهد الراوترات تتعرف على بعض على خط واحد.",
+ "learn": ["تقسيم العناوين بـ /20", "تكلفة OSPF وأقصر مسار", "Hello و DB Description و LS Request و LS Update و LS Acknowledge", "فحص المسارات بأوامر show"],
+ "tools": [("gns3", "الراوترات والسويتشات وأجهزة VPCS"), ("wireshark", "الالتقاط من خط في GNS3")],
+ "tool_note": "الراوترات Cisco c3725 (IOS 12.4). صور Cisco تحتاج ترخيصًا: استخدم الصورة من معمل الجامعة أو Cisco Modeling Labs.",
+ "install": [("ابنِ الشبكة", "أربعة راوترات R1–R4 متصلة ببعض، وعلى كل راوتر سويتش وجهاز VPCS لشبكته.", None)],
+ "topo": _OSPF_TOPO,
+ "ip_note": "التكلفة مضبوطة بـ ip ospf cost على طرفي كل خط.",
+ "steps": [
+   ("خطط العناوين", "كل شبكة وكل خط له /20 خاص (القناع 255.255.240.0):", ("text", _OSPF_PLAN), []),
+   ("اضبط R1", "بقية الراوترات بنفس الطريقة بعناوينها وتكلفتها و Router ID الخاص (2.2.2.2 و 3.3.3.3 و 4.4.4.4):", ("cisco", _R1_OSPF),
+    [("ip ospf cost", "تكلفة الخروج من هذا المنفذ، و OSPF يجمعها على طول المسار"), ("router-id", "اسم الراوتر داخل OSPF"), ("network … 0.0.15.255 area 0", "شغّل OSPF على المنافذ التي في هذا الـ /20")]),
+   ("أعط كل جهاز عنوانًا", "على VPCS:", ("text", "PC1> ip 189.8.32.2/20 189.8.32.1\nPC1> save"), [("ip", "العنوان/البادئة ثم البوابة")]),
+   ("التقط على R1–R2 ثم شغّل الراوترات", "زر يمين على خط R1 f0/1 – R2 f0/1 ← Start capture، ثم شغّل الراوترات حتى تلتقط أول رسائل Hello.", ("wireshark", "ospf"), []),
+   ("افحص وجرّب", "", ("cisco", "R1# show ip ospf neighbor\nR1# show ip route ospf\nPC1> ping 189.8.64.2"), [("show ip ospf neighbor", "كل جار يجب أن يكون FULL"), ("show ip route ospf", "مسارات عليها O، تعلمها الراوتر من OSPF")]),
+ ],
+ "filters": [("ospf.msg == 1", "Hello فقط"), ("ospf.msg == 4", "LS Update فقط"), ("icmp", "تجربة ping")],
+ "verify": ["الجيران FULL", "كل راوتر عنده مسار O لكل شبكة", "PC1 يصل إلى PC2 بـ ping"],
+ "errors": [("الجيران لا يظهرون أبدًا", "قيمة Hello أو Dead أو القناع أو الـ Area مختلفة بين الطرفين.", "قارن show ip ospf interface على الراوترين."),
+            ("شبكة ناقصة من جدول التوجيه", "أمر network لا يغطي ذلك المنفذ.", "راجع العنوان والـ wildcard ‏0.0.15.255 في router ospf.")],
+ "refs": [RFC(2328, "OSPF version 2"), L["gns3doc"], L["cml"], L["ws_filters"]],
+},
+# ---------------------------------------------------------------- IP fragmentation
+{
+ "slug": "ip-fragmentation", "course": "COS 372", "order": 14, "cap": "frag-a-r1", "status": "capture",
+ "caps": [("frag-a-r1", "خط PC-A – R1 · MTU 1400"), ("frag-r1-r2", "خط R1 – R2 · MTU 700"), ("frag-r2-r3", "خط R2 – R3 · MTU 380"), ("frag-r3-b", "خط R3 – PC-B · MTU 1400")],
+ "title": "تجزئة IP عبر ثلاثة راوترات",
+ "en": "IP fragmentation",
+ "summary": "نرسل ping واحدًا حجمه 1400 بايت عبر خطوط الـ MTU فيها يصغر خطوة بخطوة، ونلتقط كل خط، ونرى كيف تقطّع الراوترات الحزمة.",
+ "learn": ["ماذا يحدد الـ MTU", "حقول ID و MF و Fragment Offset", "لماذا يُحسب الـ Offset بوحدات 8 بايت", "من يجمع القطع مرة ثانية"],
+ "tools": [("gns3", "ثلاثة راوترات"), ("vmware", "جهازا Windows 7"), ("wireshark", "التقاط لكل خط")],
+ "tool_note": "الراوترات Cisco c3725 (IOS 12.4).",
+ "install": [("ابنِ خطًا من ثلاثة راوترات", "PC-A – R1 – R2 – R3 – PC-B. الجهازان أجهزة Windows 7 افتراضية في VMware، مضافة إلى شبكة GNS3.", None)],
+ "topo": _FRAG_TOPO,
+ "ip_note": "",
+ "steps": [
+   ("خطط الـ MTU", "", ("text", _FRAG_PLAN), []),
+   ("اضبط R1", "R2 و R3 بنفس الطريقة بقيم الجدول، مع مسارات ثابتة للشبكات التي لا يتصلان بها:", ("cisco", _R1_FRAG),
+    [("ip mtu 700", "أكبر حزمة IP يسمح بها هذا المنفذ"), ("ip route", "مسار ثابت لشبكة خلف الراوتر التالي")]),
+   ("جهّز الجهازين", "عنوان ثابت وبوابة و MTU 1400 على كل جهاز (PC-B عنوانه 189.120.4.58 وبوابته 189.120.4.57):",
+    ("cmd", "netsh interface ip set address \"Local Area Connection\" static 189.120.1.58 255.255.255.0 189.120.1.57\nnetsh interface ipv4 set subinterface \"Local Area Connection\" mtu=1400 store=persistent"), []),
+   ("التقط الخطوط الأربعة وأرسل ping كبيرًا", "شغّل الالتقاط على كل خط في GNS3، ثم على PC-A:", ("cmd", "ping -l 1372 -n 1 189.120.4.58"),
+    [("-l 1372", "1372 بايت بيانات + 8 ICMP + 20 IP = 1400"), ("-n 1", "طلب واحد فقط")]),
+   ("اقرأ القطع", "في كل التقاط افتح طبقة IPv4 وانظر إلى Identification و More fragments و Fragment offset.", ("wireshark", "ip.flags.mf == 1 || ip.frag_offset > 0"), []),
+ ],
+ "filters": [("ip.id == 0x0087", "كل قطع الطلب"), ("ip.flags.mf == 1", "القطع غير الأخيرة")],
+ "verify": ["نفس الـ ID في كل القطع", "القطعة الأخيرة فقط فيها MF = 0", "الـ Offset × 8 = مكان بداية القطعة"],
+ "errors": [("Packet needs to be fragmented but DF set", "تم تشغيل ping مع ‎-f.", "شغّله بدون ‎-f حتى تسمح للراوترات بتقسيم الحزمة."),
+            ("لا توجد قطع على أحد الخطوط", "الحزمة أصغر من MTU ذلك الخط.", "راجع ip mtu على منافذ الراوتر بأمر show ip interface.")],
+ "refs": [RFC(791, "Internet Protocol"), L["gns3doc"], L["ws_filters"]],
+},
+# ---------------------------------------------------------------- OSPF header
+{
+ "slug": "ospf-header", "course": "COS 372", "order": 15, "cap": "ospf-header", "status": "capture",
+ "caps": [("ospf-header", "خط R1–R2")],
+ "title": "داخل هيدر OSPF",
+ "en": "OSPF header",
+ "summary": "على نفس الشبكة ذات الراوترات الأربعة، نلتقط لحظة تشغيل الراوترات ونقرأ رسالتين حقلًا حقلًا: LS Update من R1، ورسائل Hello بعد أن صار الراوتران جيرانًا.",
+ "learn": ["هيدر OSPF وطوله 24 بايت", "ماذا يقول Router-LSA عن كل رابط", "Link ID و Link Data في رابط Transit", "الـ DR والـ BDR في Hello"],
+ "tools": [("gns3", "مشروع OSPF"), ("wireshark", "الالتقاط")],
+ "tool_note": "",
+ "install": [("انسخ مشروع OSPF WAN", "نفس الراوترات الأربعة والعناوين و Router ID والتكلفة.", None)],
+ "topo": _OSPF_TOPO,
+ "ip_note": "",
+ "steps": [
+   ("التقط على R1–R2 ثم شغّل كل الراوترات", "ابدأ الالتقاط على خط R1 f0/1 – R2 f0/1 أولًا، ثم شغّل الراوترات واتركه دقيقتين ونصف تقريبًا.", ("wireshark", "ospf"), []),
+   ("ابحث عن LS Update من R1", "الإطار 51 يحمل Router-LSA الخاص بـ R1. افتحه واقرأ الهيدر ثم الـ LSA:", ("wireshark", "frame.number == 51"), []),
+   ("ابحث عن رسائل Hello", "الإطاران 102 و 103 هما Hello من R1 و R2 بعد أن صارا جيرانًا FULL.", ("wireshark", "ospf.msg == 1"), []),
+   ("قارن مع الراوترات", "", ("cisco", "R1# show ip ospf database router 1.1.1.1\nR2# show ip ospf interface fa0/1\nR1# show ip ospf neighbor"),
+    [("database router", "يجب أن يظهر نفس رقم التسلسل والـ Checksum والروابط التي في الإطار 51"), ("ip ospf interface", "يوضح من هو الـ DR والـ BDR على هذا الخط")]),
+ ],
+ "filters": [("ospf.msg == 4", "LS Update"), ("ospf.lsa == 1", "Router-LSA"), ("ip.dst == 224.0.0.6", "الرسائل الموجهة للـ DR والـ BDR")],
+ "verify": ["الهيدر في الإطار 51 طوله 24 بايت", "الـ LSA في الإطار 51 يطابق show ip ospf database", "Hello يذكر نفس الـ DR والـ BDR في show ip ospf interface"],
+ "errors": [("الروابط Transit وليست point-to-point", "FastEthernet شبكة Broadcast، فينتخب OSPF راوترًا DR.", "هذا متوقع هنا. على خط Serial ستظهر point-to-point.")],
+ "refs": [RFC(2328, "OSPF version 2 (section A.3)"), L["gns3doc"]],
+},
+# ---------------------------------------------------------------- IP options
+{
+ "slug": "ip-options", "course": "COS 372", "order": 16, "cap": "ip-options-rr", "status": "capture",
+ "caps": [("ip-options-rr", "Record Route · أربعة خطوط"), ("ip-options-ts", "Timestamp · أربعة خطوط")],
+ "title": "خيارات IP: Record Route و Timestamp",
+ "en": "IP options",
+ "summary": "بأمري ping -r و ping -s نطلب من كل راوتر أن يكتب عنوانه، أو عنوانه والوقت، داخل هيدر IP، ونشاهد الهيدر يكبر ويمتلئ خطًا بعد خط.",
+ "learn": ["متى يكون هيدر IP أطول من 20 بايت", "خيار Record Route: النوع والطول والمؤشر", "ماذا يحدث حين تنتهي الخانات", "خيار Timestamp وعداد Overflow"],
+ "tools": [("gns3", "الراوترات الثلاثة من مشروع التجزئة"), ("vmware", "جهازا Windows 7"), ("wireshark", "الالتقاط على الخطوط الأربعة")],
+ "tool_note": "",
+ "install": [("انسخ مشروع التجزئة", "اضبط ip mtu 1400 على كل منافذ الراوترات حتى لا تُجزّأ أي حزمة هذه المرة.", ("cisco", "R2(config)# interface f0/1\nR2(config-if)# ip mtu 1400"))],
+ "topo": _OPT_TOPO,
+ "ip_note": "",
+ "steps": [
+   ("التقط الخطوط الأربعة", "شغّل الالتقاط على كل خط. الملف في هذه الصفحة يجمع الأربعة، وكل إطار يحتفظ باسم خطه.", None, []),
+   ("Record Route", "من PC-A:", ("cmd", "ping -r 4 189.120.4.58"), [("-r 4", "احجز 4 خانات للعناوين في الهيدر")]),
+   ("تجربتان إضافيتان", "", ("cmd", "ping -r 9 -n 1 189.120.4.57\nping -r 2 -n 1 189.120.4.58"), [("-r 9 إلى راوتر", "الراوتر ينسخ الخيار في رده، فيُسجَّل طريق العودة أيضًا"), ("-r 2", "خانات أقل من عدد الراوترات")]),
+   ("Timestamp", "", ("cmd", "ping -s 4 -n 2 189.120.4.58\nping -s 4 -n 1 189.120.4.57"), [("-s 4", "احجز 4 أزواج عنوان + وقت")]),
+   ("اقرأ الخيار", "افتح طبقة IPv4 لنفس الحزمة على كل خط وقارن الـ Pointer.", ("wireshark", "ip.opt.type == 7"), []),
+ ],
+ "filters": [("ip.opt.type == 7", "Record Route"), ("ip.opt.type == 68", "Timestamp"), ("ip.hdr_len > 20", "أي حزمة فيها خيارات")],
+ "verify": ["طول الهيدر 40 مع ping -r 4", "الـ Pointer يزيد 4 عند كل راوتر", "مؤشر Timestamp يزيد 8"],
+ "errors": [("ping لا يطبع Route:", "Windows لم ينسخ الخيار في رده.", "اعمل ping لعنوان راوتر كما في تجربة ‎-r 9، أو اقرأ المسار من الطلب في Wireshark.")],
+ "refs": [RFC(791, "Internet Protocol (section 3.1, options)"), L["gns3doc"]],
+},
+]

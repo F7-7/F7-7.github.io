@@ -175,7 +175,10 @@ def findings_telnet():
     R.append((t("الخادم يغلق أولًا", "The server closes first"), t(f"بعد <code>exit</code> أرسل {'الخادم' if P['fin_by'] == 'server' else 'العميل'} FIN، ثم أغلق الطرف الآخر.", f"After <code>exit</code> the {P['fin_by']} sent FIN, then the other side closed."), [P["fin"]]))
     return R
 
-FINDINGS = {"telnet": findings_telnet, "ftp": findings_ftp, "ftp-bulk": findings_bulk, "smtp-pop3": findings_smtp, "arp-icmp": findings_arp, "vlan-intervlan": findings_vlan}
+import build_new as _bn
+_bn.B = sys.modules[__name__]  # the new guides' findings use this module's t(), frames() and LANG
+from build_new import NEW_FINDINGS, new_flow, XP_KEEP, XP_FIRST
+FINDINGS = {"telnet": findings_telnet, "ftp": findings_ftp, "ftp-bulk": findings_bulk, "smtp-pop3": findings_smtp, "arp-icmp": findings_arp, "vlan-intervlan": findings_vlan, **NEW_FINDINGS}
 
 # ------------------------------------------------------------------ sequence diagrams
 def flow_html(cols, rows, cap=None, note=""):
@@ -292,6 +295,9 @@ def flow_block(g):
                 continue
             add(n, first_line(b.decode("latin-1")))
         return flow_html([t("العميل 189.120.0.57", "Client 189.120.0.57"), t("الخادم 189.120.0.58", "Server 189.120.0.58")], rows, "telnet", t("اضغط أي سهم لفتح الإطار في مستكشف الحزم.", "Click any arrow to open the frame in the packet explorer."))
+    nf = new_flow(g)
+    if nf:
+        return nf
     if g["slug"] == "tcp-piggybacking":
         p = PIGGY; rows = []; sa, sb = p["isn_a"] + 1, p["isn_b"] + 1
         for i in range(3):
@@ -392,7 +398,10 @@ FOOT = """<footer class="foot"><div class="foot-in"><span>© 2026 {me} · Fahad 
 
 def explorer_block(capkey, label):
     fr = frames(capkey)
-    data = [{"s": f["s"], "l": f["layers"], "h": f["hex"]} for f in fr]
+    keep = XP_KEEP.get(capkey)
+    data = [{"s": f["s"], "l": f["layers"], "h": f["hex"]} for f in fr if not keep or keep(f["s"], fr)]
+    first = XP_FIRST.get(capkey)
+    note = (f'<p class="muted">' + t(f"الملف فيه {len(fr)} إطارًا. نعرض هنا {len(data)} منها، والملف الكامل في رابط التحميل.", f"The file holds {len(fr)} frames. {len(data)} of them are shown here; the full file is in the download link.") + "</p>") if keep else ""
     if LANG == "en":
         data = json.loads(json.dumps(data))
         for d in data:
@@ -400,7 +409,7 @@ def explorer_block(capkey, label):
                 for fd in ly["fields"]:
                     if fd.get("note") in NOTE_EN: fd["note"] = NOTE_EN[fd["note"]]
     j = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    return (f'<div class="xp" data-cap="{capkey}"><div class="xp-h"><b>{E(label)}</b>'
+    return note + (f'<div class="xp" data-cap="{capkey}"' + (f' data-first="{first}"' if first else "") + f'><div class="xp-h"><b>{E(label)}</b>'
             f'<a href="{PRE}captures/{capkey}.pcapng" download>{t("تحميل", "Download")} {capkey}.pcapng</a>'
             f'<label class="xp-f"><span class="sr">{t("بحث في الإطارات", "Search frames")}</span><input type="search" id="flt-{capkey}" placeholder="{t("ابحث: PASV، icmp، vlan…", "Search: PASV, icmp, vlan…")}" dir="auto"></label></div>'
             f'<div class="xp-b"><div class="xp-list" role="listbox" aria-label="{t("الإطارات", "Frames")}"></div><div class="xp-d"><div class="xp-tree"></div><div class="xp-hex" dir="ltr"></div></div></div>'
@@ -442,7 +451,7 @@ def guide_page(g):
         for tt, b, c, ex in g["steps"]:
             exl = "".join(f'<li><code dir="ltr">{E(k)}</code><span>{E(v)}</span></li>' for k, v in ex)
             items.append(f'<li><h3>{E(tt)}</h3>' + (f"<p>{b}</p>" if b else "") + (code(*c) if c else "") + (f'<ul class="explain">{exl}</ul>' if exl else "") + "</li>")
-        H("steps", t("التنفيذ", "Steps"), f'<ol class="steps">{"".join(items)}</ol>')
+        H("steps", t("التنفيذ", "Steps"), (f'<p class="note">{g["credit"]}</p>' if g.get("credit") else "") + f'<ol class="steps">{"".join(items)}</ol>')
     if g["filters"]:
         fl = "".join(f'<li><code dir="ltr">{E(a)}</code><span>{E(b)}</span></li>' for a, b in g["filters"])
         sec[-1] = sec[-1].replace("</section>", f'<h3 class="sub-h">{t("فلاتر مفيدة في Wireshark", "Useful Wireshark filters")}</h3><ul class="explain">{fl}</ul></section>')
@@ -453,13 +462,18 @@ def guide_page(g):
         H("calc", t("الأرقام", "The numbers"), piggy_block())
     if g["slug"] == "ethernet-history":
         H("table", t("المراحل", "Milestones"), eth_block())
+    if g["slug"] in _bn.EXTRA:
+        (ar, en), fn = _bn.EXTRA[g["slug"]]
+        H("numbers", t(ar, en), fn())
     if g["cap"]:
-        caps = [(g["cap"], t("داخل الحزم", "Inside the packets"))] + ([(g["cap2"], "InterVLAN")] if g.get("cap2") else [])
+        caps = g.get("caps") or [(g["cap"], t("داخل الحزم", "Inside the packets"))] + ([(g["cap2"], "InterVLAN")] if g.get("cap2") else [])
         H("explorer", t("داخل الحزم", "Inside the packets"), '<p class="muted">' + t("اختر إطارًا، ومرّر المؤشر على أي حقل ليظهر مكانه في البايتات.", "Pick a frame and hover any field to see where it sits in the bytes.") + '</p>' + "".join(explorer_block(c, l) for c, l in caps), "wide")
     if g["slug"] in FINDINGS:
         items = []
         for f in FINDINGS[g["slug"]]():
             tt, b, refs = f[0], f[1], f[2]; capk = f[3] if len(f) > 3 else g["cap"]
+            if LANG == "ar" and g["slug"] in _bn.NEW_FINDINGS:
+                b = _bn.ltr(b)
             items.append(f'<li><h3>{E(tt)}</h3><p>{b}</p>' + (f'<p class="refs">{" ".join(fref(n, capk) for n in refs)}</p>' if refs else "") + "</li>")
         H("results", t("ماذا كشف الالتقاط", "What the capture shows"), f'<ul class="findings">{"".join(items)}</ul>')
     if g["errors"]:
