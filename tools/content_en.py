@@ -203,7 +203,7 @@ GUIDES = [
 {
  "slug": "arp-icmp", "course": "COS 372", "order": 10, "cap": "icmp-arp",
  "title": "What happens when you ping? ARP and ICMP",
- "summary": "We capture a ping between two machines and decode the ARP request and reply, then the ICMP echo messages, byte by byte.",
+ "summary": "We capture a ping between two machines and decode the ARP request and reply, then the ICMP echo messages.",
  "learn": ["The 28-byte ARP message and its fields", "ICMP Echo Request and Reply", "When Ethernet padding appears"],
  "tools": [("wireshark", "Capture"), ("vmware", "The two machines")],
  "tool_note": "",

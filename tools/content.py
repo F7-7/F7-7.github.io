@@ -226,7 +226,7 @@ GUIDES = [
  "slug": "arp-icmp", "course": "COS 372", "order": 10, "cap": "icmp-arp", "status": "capture",
  "title": "ماذا يحدث عند تنفيذ ping؟ ARP و ICMP",
  "en": "What happens on ping: ARP and ICMP",
- "summary": "نلتقط أمر ping بين جهازين، ونفكك طلب ARP ورده، ثم رسائل ICMP Echo، بايتًا بايتًا.",
+ "summary": "نلتقط أمر ping بين جهازين، ونفكك طلب ARP ورده، ثم رسائل ICMP Echo.",
  "learn": ["رسالة ARP (28 بايت) وحقولها", "ICMP Echo Request و Reply", "متى يظهر Padding في Ethernet"],
  "tools": [("wireshark", "الالتقاط"), ("vmware", "الجهازان")],
  "tool_note": "",

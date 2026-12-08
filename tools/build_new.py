@@ -70,8 +70,8 @@ def findings_dhcp():
               ([ren[0]["no"]] + ([racks[0]["no"]] if racks else [])) if ren else [ack["no"]], "dhcp-vm"))
     rel = d["Release"][0]
     R.append((t("Release قبل البداية", "Release before the start"),
-              t(f"أول رسالة DHCP هي Release من {rel['src']} إلى {rel['dst']}: العميل أعاد عنوانه القديم للخادم، ثم بدأ من الصفر بـ Discover.",
-                f"The first DHCP message is a Release from {rel['src']} to {rel['dst']}: the client handed its old address back, then started again from zero with Discover."),
+              t(f"أول رسالة DHCP هي Release من {rel['src']} إلى {rel['dst']}: العميل أعاد عنوانه القديم للخادم، ثم بدأ من جديد بـ Discover.",
+                f"The first DHCP message is a Release from {rel['src']} to {rel['dst']}: the client handed its old address back, then started over with Discover."),
               [rel["no"]], "dhcp-vm"))
     h = dora("dhcp-router"); ho = h["Offer"][0]; ha = h["ACK"][0]
     R.append((t("نفس الشيء مع راوتر البيت", "The same with the home router"),

@@ -19,7 +19,7 @@ for LANG in ("en", "ar"):
      ("03", T("عناوين IP", "IP addresses"), T("لكل جهاز عنوان ثابت من النطاق المخصص للطالب في المعمل، من 189.120.0.57 إلى 189.120.0.64.", "Each machine gets a static address from the range assigned in the lab, 189.120.0.57 to 189.120.0.64."), f"A {st['macs']['A']}\nB {st['macs']['B']}"),
      ("04", T("الاختبار الأول", "First test"), T(f"قبل أي ping يسأل الجهاز عن MAC الخادم بـ ARP. بعدها أُرسلت {st['ping']['req']} طلبات ICMP ورجعت {st['ping']['rep']} ردود، كلها بـ TTL {st['ping']['ttl']}.", f"Before any ping, the machine asks for the server's MAC with ARP. Then {st['ping']['req']} ICMP requests go out and {st['ping']['rep']} replies come back, all with TTL {st['ping']['ttl']}."), st["arp"][0] + "\n" + st["arp"][1]),
      ("05", T("الخدمات", "Services"), T("خادم Windows Server 2025 يشغّل FTP عبر IIS على المنفذ 21، وخادم البريد hMailServer بـ SMTP على 587 و POP3 على 110. أما خدمة Telnet فحُذفت من Windows بعد إصدار 2012 R2، لذلك مشروع Telnet استخدم خادمًا افتراضيًا منفصلًا بنفس العنوان.", "Windows Server 2025 runs FTP through IIS on port 21, and hMailServer with SMTP on 587 and POP3 on 110. Telnet Server was removed from Windows after 2012 R2, so the Telnet project used a separate Windows Server 2012 R2 VM at the same address."), "2025      FTP 21 · SMTP 587 · POP3 110\n2012 R2   Telnet 23"),
-     ("06", T("تحليل الحزم", "Packet analysis"), T("نفتح Wireshark على الخادم ونقرأ المصافحة الثلاثية لجلسة FTP، ثم نفكك كل إطار بايتًا بايتًا.", "We open Wireshark on the server, read the FTP three-way handshake, then take every frame apart byte by byte."), f"SYN      Seq={hs1}\nSYN-ACK  Seq={hs2a} Ack={hs2b}\nACK      Seq={hs3a} Ack={hs3b}"),
+     ("06", T("تحليل الحزم", "Packet analysis"), T("نفتح Wireshark على الخادم ونقرأ المصافحة الثلاثية لجلسة FTP، ثم ننظر في حقول كل إطار.", "We open Wireshark on the server, read the FTP three-way handshake, then look at the fields of each frame."), f"SYN      Seq={hs1}\nSYN-ACK  Seq={hs2a} Ack={hs2b}\nACK      Seq={hs3a} Ack={hs3b}"),
      ("07", T("VLAN والتوجيه", "VLANs and routing"), T(f"في المعمل الثاني نقسم الشبكة بسويتشين وراوتر في GNS3. نفس طلب ping عبر الـ Trunk مرتين: بوسم {v1} و TTL {t1}، ثم بوسم {v2} و TTL {t2}.", f"In the second lab we split the network with two switches and a router in GNS3. The same ping crosses the trunk twice: tag {v1} with TTL {t1}, then tag {v2} with TTL {t2}."), f"VID {v1} · TTL {t1}  →  R  →  VID {v2} · TTL {t2}"),
     ]
 
@@ -37,10 +37,10 @@ for LANG in ("en", "ar"):
     <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-    <title>Fahad Awad · Fahad Net Lab · {T("منصة مشاريع الشبكات", "Networking projects")}</title>
+    <title>Fahad Awad · Fahad Net Lab · {T("معامل مقررات الشبكات", "Networking course labs")}</title>
     <meta name="author" content="Fahad Awad">
-    <meta name="description" content="{T("منصة تعليمية تبني الشبكة خطوة بخطوة وتشرح كل حزمة من ملفات التقاط حقيقية. مشاريع COS 370 و COS 372 لفهد عواد.", "A learning platform that builds a network step by step and explains every packet from real captures. COS 370 and COS 372 projects by Fahad Awad.")}">
-    <meta property="og:title" content="Fahad Net Lab"><meta property="og:image" content="https://f7-7.github.io/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="627"><meta property="og:url" content="https://f7-7.github.io/"><meta name="twitter:card" content="summary_large_image"><meta property="og:description" content="{T("نبني الشبكة ونفهم كل حزمة فيها، من ملفات التقاط حقيقية.", "Build the network, then understand every packet in it, from real captures.")}">
+    <meta name="description" content="{T("معامل مقرري COS 370 و COS 372 في جامعة الملك سعود لفهد عواد: التجهيز، والأوامر، والتقاطات Wireshark، وماذا تُظهر الحزم.", "Networking course labs from COS 370 and COS 372 at KSU by Fahad Awad: the setup, the commands, the Wireshark captures and what the packets show.")}">
+    <meta property="og:title" content="Fahad Net Lab"><meta property="og:image" content="https://f7-7.github.io/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="627"><meta property="og:url" content="https://f7-7.github.io/"><meta name="twitter:card" content="summary_large_image"><meta property="og:description" content="{T("معامل مقررات الشبكات عندي، مع شرح التقاطات Wireshark.", "My networking course labs, with the Wireshark captures explained.")}">
     {PERSON_LD}
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316233A'/%3E%3Cpath d='M9 22l7-12 7 12' stroke='%23F2B33D' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -198,8 +198,8 @@ for LANG in ("en", "ar"):
     <main>
     <section class="hero"><div class="wrap hero-g"><div class="hero-t">
     <p class="byline mono" dir="ltr">Fahad Awad · King Saud University</p>
-    <h1>{T("نبني الشبكة، <em>ثم نقرأ كل حزمة فيها.</em>", "Build the network. <em>Then read every packet in it.</em>")}</h1>
-    <p class="l">{T("ستة عشر مشروعًا في بروتوكولات الشبكات ومحاكاتها. كل مشروع يبدأ من الصفر: البرامج، والإعداد، والأوامر، ثم نفتح الحزم في Wireshark ونقرأها.", "Sixteen projects in network protocols and simulation. Each one starts from zero: the software, the setup, the commands, then we open the packets in Wireshark and read them.")}</p>
+    <h1>{T("معامل مقررات الشبكات، <em>مع شرح الالتقاطات.</em>", "My networking course labs, <em>with the captures explained.</em>")}</h1>
+    <p class="l">{T("16 معملًا من مقرري COS 370 و COS 372 في جامعة الملك سعود: التجهيز، والأوامر، والتقاطات Wireshark، وماذا تُظهر الحزم.", "16 labs from COS 370 and COS 372 at KSU: the setup, the commands, the Wireshark captures and what the packets show.")}</p>
     <div class="row"><a class="btn" href="#story">{T("شاهد الشبكة تُبنى", "Watch it being built")}<span class="ar" aria-hidden="true">{T("↓", "↓")}</span></a><a class="btn ghost" href="#projects">{T("المشاريع", "Projects")}</a></div>
     </div>
     <div class="shark" aria-hidden="true"><div class="shark-h"><i></i><i></i><i></i><span class="mono">ftp.pcapng — Wireshark</span></div><div class="shark-c mono" dir="ltr"><div class="sr-h"><span>No.</span><span>Time</span><span>Source → Destination</span><span>Proto</span><span>Info</span></div><div class="sr-b">{ticker}{ticker}</div></div></div>
