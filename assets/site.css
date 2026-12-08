@@ -289,3 +289,7 @@ details.li summary{cursor:pointer;font-weight:600;padding:10px 0}
 html[dir=ltr] .xp-tree .fl .nt{direction:ltr;text-align:left}
 html[dir=ltr] .flow-h span{direction:ltr}
 html[dir=ltr] body{font-family:"Inter","IBM Plex Sans Arabic",system-ui,sans-serif}
+/* press feedback: a short scale on tap so the page answers right away */
+.rep,.copy,.fref,.pn a,.lang{transition:transform 160ms cubic-bezier(.23,1,.32,1),filter .2s,border-color .2s,background-color .2s}
+.rep:active,.copy:active,.fref:active,.pn a:active,.lang:active,.tool a:active{transform:scale(.97)}
+@media (hover:none){.tool a:hover{transform:none}}

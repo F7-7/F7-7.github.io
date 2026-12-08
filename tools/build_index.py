@@ -153,6 +153,9 @@ for LANG in ("en", "ar"):
     @media (max-width:600px){{.cards{{grid-template-columns:minmax(0,1fr)}}}}
     .card{{display:grid;grid-template-rows:auto auto 1fr auto;gap:10px;padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--panel);box-shadow:0 1px 2px rgba(22,35,58,.04),0 10px 30px -22px rgba(22,35,58,.35);transition:border-color .25s,transform .45s var(--ez),box-shadow .3s}}
     .card:hover{{border-color:var(--accent-2);transform:translateY(-4px);box-shadow:0 22px 40px -24px rgba(91,63,224,.45)}}
+    .btn:active{{transform:scale(.97);transition-duration:.16s}}
+    .card:active{{transform:scale(.985);transition-duration:.16s}}
+    @media (hover:none){{.btn:hover,.card:hover{{transform:none}}}}
     .card-t{{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted)}}
     .card-t .mono:first-child{{background:var(--panel-2);border:1px solid var(--line);border-radius:999px;padding:2px 10px}}
     .card-t .mono:last-child{{font-size:30px;font-weight:500;color:var(--accent-2);opacity:.35;line-height:1;transition:opacity .3s}}
