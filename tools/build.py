@@ -358,8 +358,8 @@ def sidebar(active):
     out.append("</nav>")
     return "".join(out)
 
-PERSON_LD = '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Fahad Awad","alternateName":["فهد عواد","فهد وليد عواد"],"url":"https://f7-7.github.io/","affiliation":{"@type":"CollegeOrUniversity","name":"King Saud University"},"knowsAbout":["Computer networks","Wireshark","Packet analysis","VLAN","Cisco IOS","GNS3","Cybersecurity"],"sameAs":["https://www.linkedin.com/in/fahad-awad","https://github.com/F7-7"]}</script>'
-LINKS = '<a href="https://www.linkedin.com/in/fahad-awad" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://github.com/F7-7" rel="me noopener" target="_blank">GitHub</a>'
+PERSON_LD = '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Fahad Awad","alternateName":["فهد عواد","فهد وليد عواد"],"url":"https://f7-7.github.io/","affiliation":{"@type":"CollegeOrUniversity","name":"King Saud University"},"knowsAbout":["Computer networks","Wireshark","Packet analysis","VLAN","Cisco IOS","GNS3","Cybersecurity"],"sameAs":["https://www.linkedin.com/in/fahadawad","https://github.com/F7-7"]}</script>'
+LINKS = '<a href="https://www.linkedin.com/in/fahadawad" rel="me noopener" target="_blank">LinkedIn</a> · <a href="https://github.com/F7-7" rel="me noopener" target="_blank">GitHub</a>'
 
 def head(title, desc, depth, other, img="og.png"):
     pre = "../" * depth
